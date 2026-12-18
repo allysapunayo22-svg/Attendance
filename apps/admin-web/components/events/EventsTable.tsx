@@ -9,6 +9,7 @@ import {
   ArrowUpDown,
   CalendarDays,
   CheckCircle2,
+  Clock3,
   Copy,
   Eye,
   FileDown,
@@ -203,11 +204,11 @@ export function EventsTable() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-4">
-        <SummaryCard label="Total events" value={summary.total} tone="slate" />
-        <SummaryCard label="Published" value={summary.published} tone="teal" />
-        <SummaryCard label="Drafts" value={summary.draft} tone="amber" />
-        <SummaryCard label="Cancelled" value={summary.cancelled} tone="red" />
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+        <SummaryCard label="Total events" value={summary.total} tone="slate" icon={CalendarDays} active={statusFilter === "all"} onClick={() => { setStatusFilter("all"); setPageIndex(0); }} />
+        <SummaryCard label="Published" value={summary.published} tone="teal" icon={CheckCircle2} active={statusFilter === "published"} onClick={() => { setStatusFilter(statusFilter === "published" ? "all" : "published"); setPageIndex(0); }} />
+        <SummaryCard label="Drafts" value={summary.draft} tone="amber" icon={Clock3} active={statusFilter === "draft"} onClick={() => { setStatusFilter(statusFilter === "draft" ? "all" : "draft"); setPageIndex(0); }} />
+        <SummaryCard label="Cancelled" value={summary.cancelled} tone="red" icon={XCircle} active={statusFilter === "cancelled"} onClick={() => { setStatusFilter(statusFilter === "cancelled" ? "all" : "cancelled"); setPageIndex(0); }} />
       </div>
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -316,9 +317,15 @@ export function EventsTable() {
                         <td className="px-5 py-4 align-middle">
                           <Badge tone={row.status}>{labelize(row.status)}</Badge>
                         </td>
-                        <td className="px-5 py-4 align-middle font-semibold text-slate-900">{stats.present}</td>
-                        <td className="px-5 py-4 align-middle font-semibold text-slate-900">{stats.late}</td>
-                        <td className="px-5 py-4 align-middle font-semibold text-slate-900">{stats.absent}</td>
+                        <td className="px-5 py-4 align-middle">
+                          <span className="inline-flex min-w-8 items-center justify-center rounded-lg bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200/70 tabular-nums">{stats.present}</span>
+                        </td>
+                        <td className="px-5 py-4 align-middle">
+                          <span className="inline-flex min-w-8 items-center justify-center rounded-lg bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-800 ring-1 ring-amber-200/70 tabular-nums">{stats.late}</span>
+                        </td>
+                        <td className="px-5 py-4 align-middle">
+                          <span className="inline-flex min-w-8 items-center justify-center rounded-lg bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700 ring-1 ring-rose-200/70 tabular-nums">{stats.absent}</span>
+                        </td>
                         <td className="px-5 py-4 align-middle">
                           <div className="flex flex-wrap gap-2">
                             <ActionLink href={`/admin/live-attendance?event=${row.id}`} label="View live attendance" icon={Eye} />
@@ -389,24 +396,49 @@ export function EventsTable() {
   );
 }
 
-function SummaryCard({ label, value, tone }: { label: string; value: number; tone: "slate" | "teal" | "amber" | "red" }) {
+function SummaryCard({
+  label,
+  value,
+  tone,
+  icon: Icon,
+  active,
+  onClick
+}: {
+  label: string;
+  value: number;
+  tone: "slate" | "teal" | "amber" | "red";
+  icon: LucideIcon;
+  active: boolean;
+  onClick: () => void;
+}) {
   const toneClass = {
-    slate: "bg-slate-100 text-slate-700",
-    teal: "bg-teal-50 text-teal-700",
-    amber: "bg-amber-50 text-amber-700",
-    red: "bg-red-50 text-red-700"
+    slate: "bg-blue-50 text-blue-700 ring-1 ring-blue-100",
+    teal: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100",
+    amber: "bg-amber-50 text-amber-700 ring-1 ring-amber-100",
+    red: "bg-rose-50 text-rose-700 ring-1 ring-rose-100"
   }[tone];
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "group w-full rounded-2xl border bg-white p-4 text-left shadow-xs transition duration-150 hover:-translate-y-0.5 hover:shadow-card",
+        active ? "border-brand-400 ring-2 ring-brand-100" : "border-slate-200/90 hover:border-slate-300"
+      )}
+    >
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-slate-500">{label}</p>
-        <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl", toneClass)}>
-          <CheckCircle2 size={17} />
+        <p className="text-sm font-semibold text-slate-600">{label}</p>
+        <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl transition group-hover:scale-105", toneClass)}>
+          <Icon size={17} />
         </span>
       </div>
-      <p className="mt-4 text-3xl font-black tracking-tight text-slate-950">{value}</p>
-    </div>
+      <div className="mt-3 flex items-baseline justify-between gap-2">
+        <p className="text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">{value}</p>
+        <span className="text-[11px] font-semibold text-slate-400">{active ? "Active filter" : "Click to filter"}</span>
+      </div>
+    </button>
   );
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, ArrowRight, BarChart3, CalendarDays, Check, ClipboardCheck, Clock3, Megaphone, Plus, RefreshCw, Users, X } from "lucide-react";
+import { AttendanceTrendChart } from "@/components/admin/AttendanceTrendChart";
 import { Badge, labelize } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -73,6 +74,9 @@ export default function DashboardOverviewPage() {
         <SummaryCard label="Needs review" value={stats?.pendingReviews} helper="Pending verification" icon={AlertTriangle} href="/admin/review-queue" tone="amber" />
         <SummaryCard label="Events happening now" value={stats?.ongoingEvents} helper={(stats?.ongoingEvents ?? 0) ? "Currently active" : "No active events"} icon={CalendarDays} href="/admin/events" tone="violet" />
       </section>
+
+      {/* 7-Day Activity Analytics */}
+      <AttendanceTrendChart data={stats?.weeklyTrend ?? []} loading={query.isLoading} />
 
       {/* Main Content Split */}
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_370px]">

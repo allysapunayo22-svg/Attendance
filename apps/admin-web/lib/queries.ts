@@ -14,28 +14,66 @@ export async function fetchDashboardStats() {
 
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfTomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  const { data: todayRows, error: todayError } = await supabase
-    .from("attendance_sessions")
-    .select("id,status,sync_status,updated_at,time_in_server_timestamp,student:student_profiles(full_name,student_id),event:events(title)")
-    .gte("created_at", startOfToday.toISOString())
-    .lt("created_at", startOfTomorrow.toISOString());
+  const startOfSevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
 
-  if (todayError) throw todayError;
+  const [todayResult, weekResult] = await Promise.all([
+    supabase
+      .from("attendance_sessions")
+      .select("id,status,sync_status,updated_at,time_in_server_timestamp,student:student_profiles(full_name,student_id),event:events(title)")
+      .gte("created_at", startOfToday.toISOString())
+      .lt("created_at", startOfTomorrow.toISOString()),
+    supabase
+      .from("attendance_sessions")
+      .select("created_at,status,sync_status")
+      .gte("created_at", startOfSevenDaysAgo.toISOString())
+      .lt("created_at", startOfTomorrow.toISOString())
+  ]);
+
+  if (todayResult.error) throw todayResult.error;
+  if (weekResult.error) throw weekResult.error;
   const countErrors = [upcoming.error, ongoing.error, pending.error, todayEvents.error].filter(Boolean);
   if (countErrors[0]) throw countErrors[0];
-  const resolved = todayRows?.filter((row) => ["verified", "completed", "time_in_recorded", "late", "excused"].includes(row.status)).length ?? 0;
-  const resolutionRate = todayRows?.length ? Math.round((resolved / todayRows.length) * 100) : 0;
+
+  const todayRows = todayResult.data ?? [];
+  const weekRows = weekResult.data ?? [];
+
+  const trendMap = new Map<string, { dateKey: string; label: string; verified: number; late: number; flagged: number; total: number }>();
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const key = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+    const label = day.toLocaleDateString([], { weekday: "short", day: "numeric" });
+    trendMap.set(key, { dateKey: key, label, verified: 0, late: 0, flagged: 0, total: 0 });
+  }
+  for (const row of weekRows) {
+    if (!row.created_at) continue;
+    const d = new Date(row.created_at);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const bucket = trendMap.get(key);
+    if (!bucket) continue;
+    bucket.total += 1;
+    if (row.status === "pending_verification" || row.sync_status === "requires_review" || row.status === "rejected") {
+      bucket.flagged += 1;
+    } else if (row.status === "late") {
+      bucket.late += 1;
+    } else if (["verified", "completed", "time_in_recorded", "excused"].includes(row.status)) {
+      bucket.verified += 1;
+    }
+  }
+
+  const resolved = todayRows.filter((row) => ["verified", "completed", "time_in_recorded", "late", "excused"].includes(row.status)).length;
+  const resolutionRate = todayRows.length ? Math.round((resolved / todayRows.length) * 100) : 0;
   return {
     upcomingEvents: upcoming.count ?? 0,
     ongoingEvents: ongoing.count ?? 0,
-    attendanceToday: todayRows?.length ?? 0,
-    present: todayRows?.filter((row) => ["verified", "completed", "time_in_recorded"].includes(row.status)).length ?? 0,
-    late: todayRows?.filter((row) => row.status === "late").length ?? 0,
-    absent: todayRows?.filter((row) => row.status === "missed").length ?? 0,
+    attendanceToday: todayRows.length,
+    present: todayRows.filter((row) => ["verified", "completed", "time_in_recorded"].includes(row.status)).length,
+    late: todayRows.filter((row) => row.status === "late").length,
+    absent: todayRows.filter((row) => row.status === "missed").length,
     pendingReviews: pending.count ?? 0,
     resolutionRate,
     todayEvents: todayEvents.data ?? [],
-    recentActivity: [...(todayRows ?? [])].sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()).slice(0, 6)
+    weeklyTrend: Array.from(trendMap.values()),
+    recentActivity: [...todayRows].sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()).slice(0, 6)
   };
 }
 

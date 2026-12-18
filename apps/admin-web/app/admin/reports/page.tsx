@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BarChart3, ChevronDown, Download, X } from "lucide-react";
+import { CourseReportChart, type CourseBreakdownPoint } from "@/components/admin/CourseReportChart";
 import { Badge, labelize } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -63,6 +64,23 @@ export default function ReportsPage() {
   const lateCount = rows.filter((row) => row.status === "late").length;
   const reviewCount = rows.filter((row) => row.status === "pending_verification" || row.status === "rejected" || Boolean(row.flags)).length;
 
+  const courseBreakdown = useMemo<CourseBreakdownPoint[]>(() => {
+    const map = new Map<string, CourseBreakdownPoint>();
+    for (const row of sourceRows) {
+      const course = row.student?.course?.code || "Unassigned";
+      const current = map.get(course) ?? { course, verified: 0, late: 0, flagged: 0 };
+      if (row.status === "pending_verification" || row.status === "rejected" || Boolean(row.suspicious_flags?.length)) {
+        current.flagged += 1;
+      } else if (row.status === "late") {
+        current.late += 1;
+      } else {
+        current.verified += 1;
+      }
+      map.set(course, current);
+    }
+    return Array.from(map.values()).sort((a, b) => (b.verified + b.late + b.flagged) - (a.verified + a.late + a.flagged)).slice(0, 8);
+  }, [sourceRows]);
+
   const hasFilters = eventFilter !== "all" || courseFilter !== "all" || sectionFilter !== "all" || dateFrom || dateTo;
   const disabled = query.isLoading || query.isError || rows.length === 0;
   const resetFilters = () => {
@@ -118,6 +136,8 @@ export default function ReportsPage() {
           </div>
         </div>
       </section>
+
+      {!query.isLoading && !query.isError && courseBreakdown.length > 0 ? <CourseReportChart data={courseBreakdown} /> : null}
 
       <Card className="overflow-hidden rounded-2xl border-slate-200/80 shadow-xs">
         <CardContent className="p-0">
