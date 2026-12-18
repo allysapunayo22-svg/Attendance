@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronLeft, ChevronRight, MoreHorizontal, Plus, Search, Upload, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, MoreHorizontal, Plus, Search, Upload, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -227,23 +227,32 @@ export default function StudentsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Student Management</h1>
-          <p className="mt-1 text-sm text-slate-500">Import approved roster entries, manage account access, and reset registered devices.</p>
+    <div className="mx-auto w-full max-w-[1600px] space-y-5">
+      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+        <div className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between md:p-6">
+          <div className="flex items-start gap-4">
+            <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100 sm:flex">
+              <Users size={22} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-950">Student Management</h1>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
+                Import approved CBEA roster entries, manage student account access, and reset registered devices.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" onClick={() => setAddOpen(true)} className="h-10 rounded-xl text-xs font-semibold">
+              <Plus size={15} /> Add student
+            </Button>
+            <Input aria-label="Choose student roster CSV" type="file" accept=".csv" className="max-w-60 text-xs" onChange={(event) => setRosterFile(event.target.files?.[0] ?? null)} />
+            <Button onClick={() => void importRoster()} disabled={importing} className="h-10 rounded-xl text-xs font-semibold">
+              <Upload size={15} />
+              <span>{importing ? "Importing…" : "Import CSV"}</span>
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => setAddOpen(true)} className="h-10 rounded-xl text-xs font-semibold">
-            <Plus size={15} /> Add student
-          </Button>
-          <Input aria-label="Choose student roster CSV" type="file" accept=".csv" className="max-w-64 text-xs" onChange={(event) => setRosterFile(event.target.files?.[0] ?? null)} />
-          <Button onClick={() => void importRoster()} disabled={importing} className="h-10 rounded-xl bg-brand-700 hover:bg-brand-800 text-xs font-semibold text-white shadow-xs">
-            <Upload size={15} />
-            <span>{importing ? "Importing…" : "Import CSV"}</span>
-          </Button>
-        </div>
-      </div>
+      </section>
 
       <Card className="rounded-2xl border-slate-200/80 shadow-xs">
         <CardContent className="p-5">

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, Bell, CalendarDays, ClipboardCheck, Home, Megaphone, UserRound } from "lucide-react";
+import { BarChart3, Bell, CalendarDays, ChevronRight, ClipboardCheck, Home, Megaphone, UserRound } from "lucide-react";
 import { StudentLogoutButton } from "@/components/auth/StudentLogoutButton";
 import { initials } from "@/lib/student/format";
 import { studentQueryOptions, useStudentNotifications, useStudentProfile, useStudentRealtimeInvalidation } from "./hooks";
@@ -20,7 +20,7 @@ const navigation = [
   { href: "/student/profile", label: "Profile", icon: UserRound }
 ] as const;
 
-const mobileNavigation = navigation.filter((item) => ["Home", "Events", "Attendance"].includes(item.label));
+const mobileNavigation = navigation.filter((item) => ["Home", "Events", "Attendance", "Notices"].includes(item.label));
 
 function isActive(pathname: string, item: (typeof navigation)[number]) {
   return "exact" in item && item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -92,31 +92,37 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
   }, [profileMenuOpen]);
 
   return (
-    <div className="student-app min-h-dvh bg-student-50 text-slate-950 lg:flex">
-      <aside className="hidden min-h-dvh w-64 shrink-0 flex-col border-r border-student-200 bg-white p-5 text-slate-800 lg:flex">
-        <Link href="/student" prefetch onPointerEnter={() => prepareNavigation("/student")} onFocus={() => prepareNavigation("/student")} onClick={() => beginNavigation("/student")} className="flex items-center gap-3 rounded-2xl p-2">
-          <Image src="/logo.png" alt="ClickIn" width={44} height={44} className="h-11 w-11 rounded-2xl bg-white object-contain p-1" priority />
-          <div><p className="font-black tracking-tight">ClickIn</p><p className="text-xs text-student-700/80">Student Attendance</p></div>
+    <div className="student-app min-h-dvh bg-[#f4f8ff] text-slate-950 lg:flex">
+      <aside className="hidden min-h-dvh w-64 shrink-0 flex-col border-r border-blue-100/90 bg-white p-5 text-slate-800 shadow-[1px_0_16px_rgba(15,23,42,0.03)] lg:flex">
+        <Link href="/student" prefetch onPointerEnter={() => prepareNavigation("/student")} onFocus={() => prepareNavigation("/student")} onClick={() => beginNavigation("/student")} className="flex items-center gap-3 rounded-2xl p-1.5 transition hover:bg-blue-50/60">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 p-1 ring-1 ring-blue-100">
+            <Image src="/logo.png" alt="ClickIn" width={40} height={40} className="h-9 w-9 rounded-xl object-contain" priority />
+          </span>
+          <div><p className="font-black tracking-tight text-slate-950">ClickIn</p><p className="text-xs font-medium text-blue-700/80">Student Portal</p></div>
         </Link>
-        <div className="mt-6 flex items-center gap-2 rounded-full border border-student-200 bg-student-50 px-3 py-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-student-800"><span className="h-2 w-2 rounded-full bg-student-400" /> CSU · CBEA</div>
+        <div className="mt-5 flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/70 px-3 py-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-800"><span className="h-2 w-2 rounded-full bg-emerald-500" /> CSU · CBEA Campus</div>
         <nav aria-label="Student navigation" className="mt-6 space-y-1.5">
           {navigation.map((item) => {
             const Icon = item.icon;
             const active = isActive(activePathname, item);
-            return <Link key={item.href} href={item.href} prefetch aria-current={active ? "page" : undefined} onPointerEnter={() => prepareNavigation(item.href)} onFocus={() => prepareNavigation(item.href)} onTouchStart={() => prepareNavigation(item.href)} onClick={() => beginNavigation(item.href)} className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-sm font-bold transition ${active ? "bg-student-100 text-student-800 shadow-sm" : "text-slate-600 hover:bg-student-50 hover:text-student-800"}`}><Icon size={19} /><span className="flex-1">{item.label}</span>{item.label === "Notifications" && unread ? <span className={`rounded-full px-2 py-0.5 text-[10px] ${active ? "bg-rose-100 text-rose-700" : "bg-rose-500 text-white"}`}>{unread > 99 ? "99+" : unread}</span> : null}</Link>;
+            return <Link key={item.href} href={item.href} prefetch aria-current={active ? "page" : undefined} onPointerEnter={() => prepareNavigation(item.href)} onFocus={() => prepareNavigation(item.href)} onTouchStart={() => prepareNavigation(item.href)} onClick={() => beginNavigation(item.href)} className={`flex min-h-11 items-center gap-3 rounded-2xl px-3.5 text-sm font-bold transition-all ${active ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-sm" : "text-slate-600 hover:bg-blue-50/80 hover:text-blue-800"}`}><Icon size={18} className={active ? "text-white" : "text-slate-400"} /><span className="flex-1">{item.label}</span>{item.label === "Notifications" && unread ? <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${active ? "bg-white/20 text-white" : "bg-rose-500 text-white"}`}>{unread > 99 ? "99+" : unread}</span> : null}</Link>;
           })}
         </nav>
-        <div className="mt-auto rounded-3xl border border-white/10 bg-white/10 p-4"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-student-100 text-xs font-black text-student-800">{initials(profile?.full_name)}</span><div className="min-w-0"><p className="truncate text-sm font-bold">{profile?.full_name ?? "Student"}</p><p className="truncate text-xs text-student-700/75">{profile?.student_id ?? "Authenticated"}</p></div></div></div>
+        <Link href="/student/profile" prefetch onPointerEnter={() => prepareNavigation("/student/profile")} onFocus={() => prepareNavigation("/student/profile")} onClick={() => beginNavigation("/student/profile")} className="mt-auto flex items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-3.5 transition hover:border-blue-200 hover:bg-blue-50">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-700 text-xs font-black text-white shadow-xs">{initials(profile?.full_name)}</span>
+          <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-slate-900">{profile?.full_name ?? "Student"}</p><p className="truncate text-xs font-medium text-blue-700/80">{profile?.student_id ?? "Authenticated"}</p></div>
+          <ChevronRight size={15} className="shrink-0 text-blue-400" />
+        </Link>
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="student-safe-top sticky top-0 z-50 border-b border-student-200 bg-white/95 px-5 pb-3 text-slate-800 shadow-[0_1px_10px_rgba(15,23,42,0.04)] backdrop-blur-xl">
+        <header className="student-safe-top sticky top-0 z-50 border-b border-blue-100/90 bg-white/90 px-4 pb-3 text-slate-800 shadow-[0_1px_12px_rgba(15,23,42,0.04)] backdrop-blur-xl sm:px-5">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-            <Link href="/student" prefetch onPointerEnter={() => prepareNavigation("/student")} onFocus={() => prepareNavigation("/student")} onClick={() => beginNavigation("/student")} className="flex items-center gap-2 rounded-full border border-student-200 bg-student-50 px-3 py-2"><span className="h-2 w-2 rounded-full bg-student-400" /><span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-student-800"><span className="sm:hidden">CSU · CBEA</span><span className="hidden sm:inline">CSU · CBEA Attendance</span></span></Link>
+            <Link href="/student" prefetch onPointerEnter={() => prepareNavigation("/student")} onFocus={() => prepareNavigation("/student")} onClick={() => beginNavigation("/student")} className="flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-1.5 transition hover:bg-blue-100/70"><span className="h-2 w-2 rounded-full bg-emerald-500" /><span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-blue-900"><span className="sm:hidden">CSU · CBEA</span><span className="hidden sm:inline">CSU · CBEA Attendance</span></span></Link>
             <div className="flex items-center gap-2">
-              <Link href="/student/notifications" prefetch onPointerEnter={() => prepareNavigation("/student/notifications")} onFocus={() => prepareNavigation("/student/notifications")} onTouchStart={() => prepareNavigation("/student/notifications")} onClick={() => beginNavigation("/student/notifications")} aria-label={unread ? `${unread} unread notifications` : "Notifications"} className="relative flex h-11 w-11 items-center justify-center rounded-full border border-student-200 bg-student-50 text-student-800 transition hover:bg-student-100"><Bell size={19} />{unread ? <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-student-100 bg-rose-500" /> : null}</Link>
+              <Link href="/student/notifications" prefetch onPointerEnter={() => prepareNavigation("/student/notifications")} onFocus={() => prepareNavigation("/student/notifications")} onTouchStart={() => prepareNavigation("/student/notifications")} onClick={() => beginNavigation("/student/notifications")} aria-label={unread ? `${unread} unread notifications` : "Notifications"} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-blue-100 bg-blue-50/80 text-blue-800 transition hover:bg-blue-100"><Bell size={18} />{unread ? <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-rose-500" /> : null}</Link>
               <div className="relative" ref={profileMenuRef}>
-                <button type="button" aria-label="Open profile menu" aria-haspopup="menu" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen((open) => !open)} className="flex h-11 w-11 items-center justify-center rounded-full bg-student-100 text-xs font-black text-student-800 shadow-sm">{initials(profile?.full_name)}</button>
+                <button type="button" aria-label="Open profile menu" aria-haspopup="menu" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen((open) => !open)} className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-700 text-xs font-black text-white shadow-xs ring-2 ring-blue-100 transition hover:opacity-95">{initials(profile?.full_name)}</button>
                 {profileMenuOpen ? <ProfileMenu name={profile?.full_name} studentId={profile?.student_id} onClose={() => setProfileMenuOpen(false)} prepareNavigation={prepareNavigation} beginNavigation={beginNavigation} /> : null}
               </div>
             </div>
@@ -125,12 +131,12 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
 
         <main className={`mx-auto w-full ${isHome ? "max-w-none px-0 pb-32 pt-0 lg:max-w-6xl lg:px-8 lg:pb-10 lg:pt-8" : "max-w-6xl px-4 pb-32 pt-5 sm:px-6 sm:pt-7 lg:px-8 lg:pb-10 lg:pt-8"}`}><StudentPwaCoordinator />{children}</main>
 
-        <nav aria-label="Primary student navigation" className="student-floating-nav student-safe-bottom fixed inset-x-0 bottom-0 z-40 px-5 pt-2 lg:hidden">
-          <div className="mx-auto grid h-[66px] max-w-[360px] grid-cols-3 items-center rounded-full border border-student-100 bg-white/95 px-3 shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl">
+        <nav aria-label="Primary student navigation" className="student-floating-nav student-safe-bottom fixed inset-x-0 bottom-0 z-40 px-4 pt-2 lg:hidden">
+          <div className="mx-auto grid h-[68px] max-w-[400px] grid-cols-4 items-center rounded-[1.75rem] border border-blue-100/90 bg-white/95 px-2 shadow-[0_12px_32px_rgba(15,23,42,0.12)] backdrop-blur-xl">
             {mobileNavigation.map((item) => {
               const Icon = item.icon;
               const active = isActive(activePathname, item);
-              return <Link key={item.href} href={item.href} prefetch aria-current={active ? "page" : undefined} onPointerEnter={() => prepareNavigation(item.href)} onFocus={() => prepareNavigation(item.href)} onTouchStart={() => prepareNavigation(item.href)} onClick={() => beginNavigation(item.href)} className={`flex h-full flex-col items-center justify-center text-[10px] font-extrabold transition ${active ? "text-student-700" : "text-slate-500 hover:text-slate-800"}`}><span className={`flex h-10 w-10 items-center justify-center rounded-full transition ${active ? "bg-student-700 text-white shadow-sm" : ""}`}><Icon size={20} /></span><span className="mt-0.5">{item.label === "Attendance" ? "History" : item.label}</span></Link>;
+              return <Link key={item.href} href={item.href} prefetch aria-current={active ? "page" : undefined} onPointerEnter={() => prepareNavigation(item.href)} onFocus={() => prepareNavigation(item.href)} onTouchStart={() => prepareNavigation(item.href)} onClick={() => beginNavigation(item.href)} className={`flex h-full flex-col items-center justify-center text-[10px] font-extrabold transition ${active ? "text-blue-700" : "text-slate-500 hover:text-slate-800"}`}><span className={`flex h-9 w-11 items-center justify-center rounded-2xl transition ${active ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-xs" : ""}`}><Icon size={19} /></span><span className="mt-0.5">{item.label === "Attendance" ? "History" : item.label}</span></Link>;
             })}
           </div>
         </nav>

@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm, type UseFormRegisterReturn } from "react-hook-form";
+import { useForm, useWatch, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, IdCard, Lock, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { registerSchema, type RegisterInput } from "@attendance/validation";
@@ -76,21 +76,29 @@ export default function RegisterPage() {
     }
   });
 
+  const watchedPassword = useWatch({ control: form.control, name: "password" });
+  const passwordScore = watchedPassword
+    ? [watchedPassword.length >= 8, /[A-Z]/.test(watchedPassword), /[0-9]/.test(watchedPassword), /[^A-Za-z0-9]/.test(watchedPassword)].filter(Boolean).length
+    : 0;
+
   return (
     <main className="clickin-auth relative flex min-h-dvh items-center justify-center overflow-y-auto overflow-x-hidden bg-blue-50 px-4 py-3 sm:px-6 sm:py-4">
       <Image src="/loginregister.jpeg" alt="" fill priority sizes="100vw" className="scale-105 object-cover object-center opacity-35 blur-xl" />
       <Image src="/loginregister.jpeg" alt="" fill priority sizes="100vw" className="object-contain object-center" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-blue-50/35 via-white/15 to-blue-50/55" />
-      <div className="relative z-10 w-full max-w-sm">
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-blue-50/40 via-white/15 to-blue-50/60" />
+      <Link href="/" className="fixed left-4 top-4 z-20 hidden min-h-9 items-center gap-1.5 rounded-full border border-white/75 bg-white/80 px-3.5 text-xs font-bold text-blue-950 shadow-sm backdrop-blur-md transition hover:bg-white sm:inline-flex sm:left-6 sm:top-6">
+        <ArrowLeft size={14} /> Home
+      </Link>
+      <div className="animate-fade-up relative z-10 w-full max-w-sm">
         <header className="mb-2 text-center sm:mb-2.5">
-          <div className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/60 bg-blue-50/65 px-3 py-1 shadow-sm backdrop-blur-md">
-            <Image src="/logo.png" alt="ClickIn logo" width={36} height={36} className="h-8 w-8 rounded-xl border border-blue-100 bg-white p-1 object-contain shadow-sm" priority />
-            <p className="text-xl font-extrabold tracking-tight text-blue-950">ClickIn</p>
+          <div className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/75 bg-blue-50/75 px-3 py-1 shadow-sm backdrop-blur-md">
+            <Image src="/logo.png" alt="ClickIn logo" width={36} height={36} className="h-8 w-8 rounded-xl border border-blue-100 bg-white p-1 object-contain shadow-xs" priority />
+            <p className="text-xl font-black tracking-tight text-blue-950">ClickIn</p>
           </div>
-          <p className="mt-1 text-[11px] font-medium text-blue-950/75">Caraga State University · Student Registration</p>
+          <p className="mt-1 text-[11px] font-semibold text-blue-950/80">Caraga State University · Student Registration</p>
         </header>
 
-        <section className="rounded-[1.4rem] border border-white/80 bg-white/90 p-4 shadow-[0_16px_45px_rgba(30,58,138,0.16)] backdrop-blur-md sm:p-5" aria-labelledby="register-title">
+        <section className="rounded-[1.5rem] border border-white/85 bg-white/92 p-4 shadow-elevated ring-1 ring-blue-100/60 backdrop-blur-xl sm:p-5" aria-labelledby="register-title">
           {confirmationEmail ? (
             <div className="text-center py-2" role="status">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-700"><CheckCircle2 size={24} /></span>
@@ -122,6 +130,25 @@ export default function RegisterPage() {
                 <RegistrationField label="Password" icon={Lock} error={form.formState.errors.password?.message} errorId="password-error">
                   <PasswordInput visible={showPasswords} autoComplete="new-password" placeholder="At least 8 characters" invalid={Boolean(form.formState.errors.password)} describedBy={form.formState.errors.password ? "password-error" : undefined} register={form.register("password")} onToggle={() => setShowPasswords((v) => !v)} />
                 </RegistrationField>
+                {watchedPassword ? (
+                  <div className="flex items-center gap-2 px-0.5" aria-live="polite">
+                    <div className="grid flex-1 grid-cols-4 gap-1">
+                      {[1, 2, 3, 4].map((level) => (
+                        <span
+                          key={level}
+                          className={`h-1 rounded-full transition-colors ${
+                            passwordScore >= level
+                              ? passwordScore <= 1 ? "bg-rose-500" : passwordScore === 2 ? "bg-amber-500" : "bg-emerald-500"
+                              : "bg-slate-200"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[10px] font-bold text-slate-500">
+                      {passwordScore <= 1 ? "Weak" : passwordScore === 2 ? "Fair" : passwordScore === 3 ? "Good" : "Strong"}
+                    </span>
+                  </div>
+                ) : null}
 
                 <RegistrationField label="Confirm password" icon={Lock} error={form.formState.errors.confirmPassword?.message} errorId="confirm-password-error">
                   <PasswordInput visible={showPasswords} autoComplete="new-password" placeholder="Repeat your password" invalid={Boolean(form.formState.errors.confirmPassword)} describedBy={form.formState.errors.confirmPassword ? "confirm-password-error" : undefined} register={form.register("confirmPassword")} onToggle={() => setShowPasswords((v) => !v)} />

@@ -18,9 +18,26 @@ const toneMap: Record<string, string> = {
   urgent: "border-rose-200 bg-rose-50 text-rose-700 font-bold"
 };
 
+const dotMap: Record<string, string> = {
+  published: "bg-blue-500",
+  ongoing: "bg-emerald-500",
+  verified: "bg-emerald-500",
+  completed: "bg-slate-400",
+  late: "bg-amber-500",
+  pending_verification: "bg-amber-500",
+  requires_review: "bg-amber-600",
+  rejected: "bg-rose-500",
+  cancelled: "bg-rose-500",
+  urgent: "bg-rose-500",
+  important: "bg-blue-600",
+  excused: "bg-blue-500"
+};
+
 export function Badge({ children, tone, className }: { children: React.ReactNode; tone?: string; className?: string }) {
+  const dot = tone ? dotMap[tone] : undefined;
   return (
-    <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors", toneMap[tone ?? ""] ?? "border-slate-200 bg-slate-100 text-slate-700", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-tight transition-colors", toneMap[tone ?? ""] ?? "border-slate-200 bg-slate-100 text-slate-700", className)}>
+      {dot ? <span aria-hidden="true" className={cn("h-1.5 w-1.5 shrink-0 rounded-full", dot)} /> : null}
       {children}
     </span>
   );

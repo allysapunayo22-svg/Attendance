@@ -12,7 +12,17 @@ const config: Config = {
   theme: {
     extend: {
       spacing: {
+        9.5: "2.375rem",
         13: "3.25rem"
+      },
+      borderWidth: {
+        3: "3px"
+      },
+      boxShadow: {
+        xs: "0 1px 2px 0 rgba(15, 23, 42, 0.05)",
+        card: "0 6px 24px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03)",
+        elevated: "0 18px 48px -12px rgba(30, 58, 138, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.06)",
+        glow: "0 10px 30px -6px rgba(37, 99, 235, 0.32)"
       },
       colors: {
         student: {

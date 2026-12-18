@@ -28,7 +28,16 @@ export default function ProfilePage() {
       <div><h1 className="text-2xl font-bold tracking-tight text-slate-950">Profile</h1><p className="mt-1 text-sm text-slate-500">Your administrator account and access details.</p></div>
       {query.isError ? <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">Profile information could not be loaded. <button className="font-semibold underline" onClick={() => void query.refetch()}>Try again</button></div> : null}
       <Card className="overflow-hidden rounded-2xl border-slate-200/90 shadow-xs">
-        <CardHeader className="bg-gradient-to-r from-slate-950 to-slate-800 p-6 text-white"><div className="flex items-center gap-4"><span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-600 text-lg font-bold ring-4 ring-white/10">{initials}</span><div><h2 className="text-xl font-bold">{query.isLoading ? "Loading…" : profile?.fullName}</h2><p className="mt-1 text-sm text-slate-300">System Administrator</p></div></div></CardHeader>
+        <CardHeader className="relative overflow-hidden bg-gradient-to-br from-[#0f2557] via-blue-900 to-blue-700 p-6 text-white sm:p-7">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-sky-400/20 blur-3xl" />
+          <div className="relative flex items-center gap-4">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/25 bg-white/15 text-lg font-extrabold backdrop-blur-sm">{initials}</span>
+            <div>
+              <h2 className="text-xl font-extrabold tracking-tight">{query.isLoading ? "Loading…" : profile?.fullName}</h2>
+              <p className="mt-1 text-sm font-medium text-blue-100">System Administrator · CSU CBEA</p>
+            </div>
+          </div>
+        </CardHeader>
         <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
           <ProfileDetail icon={UserRound} label="Full name" value={profile?.fullName ?? "—"} />
           <ProfileDetail icon={Mail} label="Email address" value={profile?.email ?? "—"} />

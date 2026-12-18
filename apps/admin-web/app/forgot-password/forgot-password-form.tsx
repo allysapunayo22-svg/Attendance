@@ -38,17 +38,20 @@ export default function ForgotPasswordForm({ invalidLink }: { invalidLink: boole
     <main className="clickin-auth relative flex min-h-dvh items-center justify-center overflow-hidden bg-blue-50 px-4 py-8 sm:px-6">
       <Image src="/loginregister.jpeg" alt="" fill priority sizes="100vw" className="scale-105 object-cover object-center opacity-35 blur-xl" />
       <Image src="/loginregister.jpeg" alt="" fill priority sizes="100vw" className="object-contain object-center" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-blue-50/35 via-white/15 to-blue-50/55" />
-      <div className="relative z-10 w-full max-w-sm">
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-blue-50/40 via-white/15 to-blue-50/60" />
+      <Link href="/" className="fixed left-4 top-4 z-20 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/75 bg-white/80 px-3.5 text-xs font-bold text-blue-950 shadow-sm backdrop-blur-md transition hover:bg-white sm:left-6 sm:top-6">
+        <ArrowLeft size={14} /> Home
+      </Link>
+      <div className="animate-fade-up relative z-10 w-full max-w-sm">
         <header className="mb-4 text-center">
-          <div className="inline-flex items-center justify-center gap-3 rounded-2xl border border-white/60 bg-blue-50/65 px-4 py-2 shadow-sm backdrop-blur-md">
-            <Image src="/logo.png" alt="ClickIn logo" width={52} height={52} className="h-12 w-12 rounded-xl border border-blue-100 bg-white p-1.5 object-contain shadow-sm" priority />
-            <p className="text-2xl font-extrabold tracking-tight text-blue-950">ClickIn</p>
+          <div className="inline-flex items-center justify-center gap-3 rounded-2xl border border-white/75 bg-blue-50/75 px-4 py-2 shadow-sm backdrop-blur-md">
+            <Image src="/logo.png" alt="ClickIn logo" width={52} height={52} className="h-12 w-12 rounded-xl border border-blue-100 bg-white p-1.5 object-contain shadow-xs" priority />
+            <p className="text-2xl font-black tracking-tight text-blue-950">ClickIn</p>
           </div>
-          <p className="mt-2 text-xs font-medium text-blue-950/75">Caraga State University · Password Recovery</p>
+          <p className="mt-2 text-xs font-semibold text-blue-950/80">Caraga State University · Password Recovery</p>
         </header>
 
-        <section className="rounded-[1.4rem] border border-white/80 bg-white/90 p-5 shadow-[0_16px_45px_rgba(30,58,138,0.16)] backdrop-blur-md sm:p-6" aria-labelledby="forgot-title">
+        <section className="rounded-[1.5rem] border border-white/85 bg-white/92 p-5 shadow-elevated ring-1 ring-blue-100/60 backdrop-blur-xl sm:p-6" aria-labelledby="forgot-title">
           <h1 id="forgot-title" className="text-[1.4rem] font-bold tracking-tight text-slate-800">Reset your password</h1>
           <p className="mb-5 mt-1 text-sm leading-5 text-slate-600">Enter the email address associated with your account.</p>
 

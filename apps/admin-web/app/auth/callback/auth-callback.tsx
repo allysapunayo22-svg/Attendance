@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LoaderCircle } from "lucide-react";
+import { AlertTriangle, LoaderCircle } from "lucide-react";
 import { isRecoveryCallback } from "@/lib/auth/recovery";
 import { supabase } from "@/lib/supabase";
 
@@ -95,27 +96,46 @@ export default function AuthCallback() {
   }, [router]);
 
   return (
-    <main className="clickin-auth flex min-h-dvh items-center justify-center bg-student-50 p-4">
-      <div className="w-full max-w-md rounded-3xl border border-student-200 bg-white p-8 text-center shadow-sm">
-        {state === "checking" ? (
-          <>
-            <LoaderCircle aria-label="Verifying secure link" className="mx-auto animate-spin text-student-700" size={32} />
-            <h1 className="mt-4 text-xl font-bold text-slate-900">Verifying your secure link</h1>
-            <p className="mt-2 text-sm text-slate-600">Please wait while ClickIn confirms your request.</p>
-          </>
-        ) : state === "registration_error" ? (
-          <>
-            <h1 className="text-xl font-bold text-slate-900">Registration needs attention</h1>
-            <p role="alert" className="mt-3 text-sm leading-6 text-slate-600">{registrationError}</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3"><Link href="/register" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-student-700 px-5 text-sm font-semibold text-white hover:bg-student-800">Try registration again</Link><Link href="/login" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-student-200 px-5 text-sm font-semibold text-student-700 hover:bg-student-50">Back to sign in</Link></div>
-          </>
-        ) : (
-          <>
-            <h1 className="text-xl font-bold text-slate-900">Reset link unavailable</h1>
-            <p role="alert" className="mt-3 text-sm leading-6 text-slate-600">This password reset link is invalid or expired.</p>
-            <Link href="/forgot-password" className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-student-700 px-5 text-sm font-semibold text-white hover:bg-student-800">Request a new link</Link>
-          </>
-        )}
+    <main className="clickin-auth relative flex min-h-dvh items-center justify-center overflow-hidden bg-blue-50 px-4 py-8 sm:px-6">
+      <Image src="/loginregister.jpeg" alt="" fill priority sizes="100vw" className="scale-105 object-cover object-center opacity-35 blur-xl" />
+      <Image src="/loginregister.jpeg" alt="" fill priority sizes="100vw" className="object-contain object-center" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-blue-50/40 via-white/15 to-blue-50/60" />
+      <div className="animate-fade-up relative z-10 w-full max-w-md">
+        <header className="mb-4 text-center">
+          <div className="inline-flex items-center justify-center gap-3 rounded-2xl border border-white/75 bg-blue-50/75 px-4 py-2 shadow-sm backdrop-blur-md">
+            <Image src="/logo.png" alt="ClickIn logo" width={44} height={44} className="h-10 w-10 rounded-xl border border-blue-100 bg-white p-1 object-contain shadow-xs" priority />
+            <p className="text-2xl font-black tracking-tight text-blue-950">ClickIn</p>
+          </div>
+        </header>
+        <div className="rounded-[1.5rem] border border-white/85 bg-white/92 p-7 text-center shadow-elevated ring-1 ring-blue-100/60 backdrop-blur-xl sm:p-8">
+          {state === "checking" ? (
+            <>
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+                <LoaderCircle aria-label="Verifying secure link" className="animate-spin" size={28} />
+              </span>
+              <h1 className="mt-4 text-xl font-extrabold tracking-tight text-slate-900">Verifying your secure link</h1>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Please wait while ClickIn confirms your request.</p>
+            </>
+          ) : state === "registration_error" ? (
+            <>
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-200">
+                <AlertTriangle size={26} />
+              </span>
+              <h1 className="mt-4 text-xl font-extrabold tracking-tight text-slate-900">Registration needs attention</h1>
+              <p role="alert" className="mt-3 text-sm leading-6 text-slate-600">{registrationError}</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3"><Link href="/register" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-5 text-sm font-semibold text-white shadow-glow hover:from-blue-700 hover:to-blue-800">Try registration again</Link><Link href="/login" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-white px-5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Back to sign in</Link></div>
+            </>
+          ) : (
+            <>
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-200">
+                <AlertTriangle size={26} />
+              </span>
+              <h1 className="mt-4 text-xl font-extrabold tracking-tight text-slate-900">Reset link unavailable</h1>
+              <p role="alert" className="mt-3 text-sm leading-6 text-slate-600">This password reset link is invalid or expired.</p>
+              <Link href="/forgot-password" className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-5 text-sm font-semibold text-white shadow-glow hover:from-blue-700 hover:to-blue-800">Request a new link</Link>
+            </>
+          )}
+        </div>
       </div>
     </main>
   );
